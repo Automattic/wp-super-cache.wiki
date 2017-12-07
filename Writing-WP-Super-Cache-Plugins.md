@@ -45,3 +45,5 @@ add_cacheaction( 'add_cacheaction', 'awaitingmoderation_actions' );
 If you need to hook into a WordPress filter use the imaginatively named cache action "add_cacheaction". That runs on "init" so the function that is executed can use <code>add_action()</code> or <code>add_filter()</code>. You can see this in action in the plugins/dynamic-cache-test.php or plugins/awaitingmoderation.php scripts.
 
 Two very useful filters are the WordPress filter, "wpsupercache_buffer" (in wp-cache-phase2.php) that is used to modify the page before it is <em>cached</em> and the cache action "wpsc_cachedata" (in wp-cache-phase1.php) is used to modify the cached page just before it's <em>served</em>.
+
+_Originally published [here](https://odd.blog/2017/10/25/writing-wp-super-cache-plugins/)._
