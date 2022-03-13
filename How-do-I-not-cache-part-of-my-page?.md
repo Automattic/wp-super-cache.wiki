@@ -84,8 +84,11 @@ function get_hellworld_shortcode() {
     ob_end_clean();
     define( 'HELLOWORLDTEXT', $text );
 }
+
+// generate the helloworld text in the footer of your uncached page.
 add_action( 'wp_footer', 'get_helloworld_shortcode' );
 
+// when a newly cached page (or old one) is about to be served replace our secret string with the helloworld shortcode.
 function helloworld_dynamic_content( $buffer ) {
     if ( ! defined( 'HELLOWORLDTEXT' ) ) {
         get_helloworld_shortcode();
