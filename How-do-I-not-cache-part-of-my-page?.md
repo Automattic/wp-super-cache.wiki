@@ -87,11 +87,10 @@ function get_hellworld_shortcode() {
 add_action( 'wp_footer', 'get_helloworld_shortcode' );
 
 function helloworld_dynamic_content( $buffer ) {
-    if ( defined( 'HELLOWORLDTEXT' ) ) {
-        return str_replace( contstant( 'HELLOWORLDTAG' ), constant( 'HELLOWORLDTEXT' ), $buffer );
-    } else {
-        return str_replace( contstant( 'HELLOWORLDTAG' ), '', $buffer );
+    if ( ! defined( 'HELLOWORLDTEXT' ) ) {
+        get_helloworld_shortcode();
     }
+    return str_replace( contstant( 'HELLOWORLDTAG' ), constant( 'HELLOWORLDTEXT' ), $buffer );
 }
 add_cacheaction( 'wpsc_cachedata', 'helloworld_dynamic_content' );
 ```
