@@ -66,7 +66,7 @@ add_cacheaction( 'wpsc_cachedata', 'show_current_time' );
 
 ## Shortcodes and Output Buffers
 
-If you need to use an output buffer to capture the output of a plugin or complicated chunk of code it gets significantly more complicated. Follow example two in the [dynamic cache test plugin](https://github.com/Automattic/wp-super-cache/blob/master/plugins/dynamic-cache-test.php) for more detail. Basically, you need to capture the output of your plugin during the creation of your page, before WordPress gets to the end of the page.
+If you need to use an output buffer to capture the output of a plugin or complicated chunk of code it gets significantly more complicated. Example two in the [dynamic cache test plugin](https://github.com/Automattic/wp-super-cache/blob/master/plugins/dynamic-cache-test.php) describes what goes on. Basically, you need to capture the output of your plugin during the creation of your page, before WordPress gets to the end of the page. That output is then used to replace the secret string. On cached pages you need to generate that dynamic content using an output buffer as normal.
 
 If your plugin uses a shortcode, then that shortcode can be executed by running the function `do_shortcode()`. Instead of using the shortcode in your post, you would use the secret string. In the following example, we're going to run the fictional "helloword" shortcode in the footer of your blog, capture the output from it and replace the secret string with the "hellworld" text. If the page is cached we will grab the text of the "helloworld" shortcode while the page is being served and insert it into the page.
 
@@ -79,7 +79,7 @@ add_cacheaction( 'wpsc_cachedata_safety', 'hello_world_safety' );
 
 function get_hellworld_shortcode() {
     ob_start();
-    do_shortcode( 'helloworld' );
+    do_shortcode( '[helloworld]' );
     $text = ob_get_contents();
     ob_end_clean();
     define( 'HELLOWORLDTEXT', $text );
