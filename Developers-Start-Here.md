@@ -112,11 +112,13 @@ If for some reason the GC process doesn’t run, you can set $wp_cache_shutdown_
 Clearing the Cache
 You can clear the cache by calling the function wp_cache_clear_cache().
 
-```function wp_cache_clear_cache() {
+`
+function wp_cache_clear_cache() {
         global $cache_path;
         prune_super_cache( $cache_path . 'supercache/', true );
         prune_super_cache( $cache_path, true );
-}```
+}
+`
 
 Delete the cache files for a single post by using the wp_cache_post_change( $post_id ) function. It will attempt to delete every half-on cache file for that post, as well as any supercache files.
 You may need to set the global variable $super_cache_enabled to make this function clean out supercached files. In requests that have GET parameters supercache is disabled so only wp-cache cache files are created, and likewise deleted. Use [this code](http://wordpress.org/support/topic/clear-wp-supercache-when-wp-postrating-is-made?replies=7#post-2367864) to set that variable before your call the post change function:
