@@ -5,7 +5,7 @@ Ported over from: [https://odd.blog/wp-super-cache-developers/](https://odd.blog
 
 The plugin is very flexible and can be configured or modified with the aid of filters, actions and the configuration file to handle many situations.
 
-The plugin operates in two modes. Simple and Expert. In both modes, cached static files for anonymous users are generated in the same way in the supercache cache folder (usually wp-content/cache/supercache/). They differ in how the files are served. 
+The plugin operates in two modes. Simple and Expert. In both modes, cached static files for anonymous users are generated in the same way in the supercache cache folder (usually `wp-content/cache/supercache/`). They differ in how the files are served. 
 
 In _Simple mode_ a small part of WordPress is loaded and PHP runs to check the visitor is anonymous (doesn’t have any login/comment/other cookies). It looks for a cached page and serves it to the visitor if found.
 
@@ -37,67 +37,74 @@ Example:
 `wp_cache_replace_line('^ *\$wp_cache_mobile_enabled', "\$wp_cache_mobile_enabled = 1;", $wp_cache_config_file);`
 
 ## Plugins
-WP Super Cache has it’s own plugins folder. It needs this to make it easier to extend as it loads before regular WordPress plugins. These plugins are loaded before the database library, or almost all the regular WordPress include files are loaded. They won’t have access to WordPress features like $wpdb, add_action() or add_filter() when they load.
+WP Super Cache has it’s own plugins folder. It needs this to make it easier to extend as it loads before regular WordPress plugins. These plugins are loaded before the database library, or almost all the regular WordPress include files are loaded. They won’t have access to WordPress features like `$wpdb`, `add_action()` or `add_filter()` when they load.
 
-The plugin folder normally lives in wp-super-cache/plugins/ but by modifying the $wp_cache_plugins_dir variable in the config file you can put it anywhere. That’s a good idea if you develop your own supercache plugins because WordPress will delete the folder wp-super-cache and everything in it when upgrading the plugin.
+The plugin folder normally lives in `wp-super-cache/plugins/` but by modifying the `$wp_cache_plugins_dir` variable in the config file you can put it anywhere. That’s a good idea if you develop your own supercache plugins because WordPress will delete the folder `wp-super-cache` and everything in it when upgrading the plugin.
 
 From version 1.6.3 of WP Super Cache you can use two functions to add or remove plugins from loading:
 
-wpsc_add_plugin( $filename )
-wpsc_delete_plugin( $filename )
+1. `wpsc_add_plugin( $filename );`
+2. `wpsc_delete_plugin( $filename );`
+
 The files you add can live anywhere on your host where PHP can load them.
 
-You can also put plugin files in a wp-super-cache-plugins directory in the same directory where the wp-super-cache directory lives. See [#574](https://github.com/Automattic/wp-super-cache/pull/574/) for more information.
+You can also put plugin files in a `wp-super-cache-plugins` directory in the same directory where the wp-super-cache directory lives. See [#574](https://github.com/Automattic/wp-super-cache/pull/574/) for more information.
 
-Plugins can interact with the early initialisation process using the “cacheaction” functions. add_cacheaction() and do_cacheaction() work exactly like their WordPress equivalents.
+Plugins can interact with the early initialisation process using the “cacheaction” functions. `add_cacheaction()` and `do_cacheaction()` work exactly like their WordPress equivalents.
 
-add_cacheaction( $action, $func )
+### add_cacheaction( $action, $func )
 Parameters:
-$action is the hook to add an action on.
-$func is the function to run when the specified hook or action is executed.
+**$action** is the hook to add an action on.
+**$func** is the function to run when the specified hook or action is executed.
+
+Example:
+`add_cacheaction( 'wp_cache_get_cookies_values', 'wp_cache_check_mobile' );`
+
+
+### do_cacheaction( $action, $value )
+Parameters:
+**$action** is the hook to execute.
+**$value** is the variable to pass to functions that will execute on this hook.
+
+It will return **$value**.
 
 Example:
 
-add_cacheaction( 'wp_cache_get_cookies_values', 'wp_cache_check_mobile' );
-do_cacheaction( $action, $value )
-Parameters:
-$action is the hook to execute.
-$value is the variable to pass to functions that will execute on this hook.
+`$string = do_cacheaction( 'wp_cache_get_cookies_values', $string );`
 
-It will return $value.
-
-Example:
-
-$string = do_cacheaction( 'wp_cache_get_cookies_values', $string );
 This will execute any functions added to the ‘wp_cache_get_cookies_values’ hook, and pass $string to each of them.
 
 Two Supercache plugins are included already:
 
-badbehaviour.php provides half-on support for the Bad Behavior anti spam plugin.
-[searchengine.php](https://github.com/Automattic/wp-super-cache/blob/4cda5c0f2218e40e118232b5bf22d227fb3206b7/plugins/searchengine.php) provides support for my [No Adverts for Friends](http://ocaoimh.ie/friends-dont-let-friends-see-adverts/) plugin.
-Cacheaction hooks
+* badbehaviour.php provides half-on support for the Bad Behavior anti spam plugin.
+* [searchengine.php](https://github.com/Automattic/wp-super-cache/blob/4cda5c0f2218e40e118232b5bf22d227fb3206b7/plugins/searchengine.php) provides support for my [No Adverts for Friends](http://ocaoimh.ie/friends-dont-let-friends-see-adverts/) plugin.
+
+## Cacheaction hooks
 The following are the cacheaction hooks already defined in WP Super Cache and brief description.
 
-wp_cache_key filters the cache key used to index half-on cache files.
-wp_cache_served_cache_file filters the filename of the half-on cache file for the current url.
-wp_cache_get_cookies_values filters the cookie string identifying the current visitor.
-cache_admin_page allows you to add new content to the WP Super Cache admin page. Use this in your own plugin to add an on/off switch for it on the admin page. See the existing plugins for an example.
-add_cacheaction is fired after regular actions are added in wp-cache-phase2.php. Use this cacheaction to execute a function that adds new actions to regular WordPress actions or filters.
-Moving things around
+1. `wp_cache_key` filters the cache key used to index half-on cache files.
+2. `wp_cache_served_cache_file` filters the filename of the half-on cache file for the current url.
+3. `wp_cache_get_cookies_values` filters the cookie string identifying the current visitor.
+4. `cache_admin_page` allows you to add new content to the WP Super Cache admin page. Use this in your own plugin to add an on/off switch for it on the admin page. See the existing plugins for an example.
+5. `add_cacheaction` is fired after regular actions are added in wp-cache-phase2.php. Use this cacheaction to execute a function that adds new actions to regular WordPress actions or filters.
+
+## Moving things around
 You can tell the plugin where various important directories sit:
 
-Define WPCACHEHOME in your wp-config.php to point at where the wp-cache-phase1.php and associated files live. This is usually wp-content/plugins/wp-super-cache/
-Point $wp_cache_plugins_dir (in wp-cache-config.php) where you want the WP Super Cache plugins folder to live. See “Plugins” section above.
-Set $cache_path (in wp-cache-config.php) to where the cache directory should live.
-Late Initialisation
+1. Define `WPCACHEHOME` in your `wp-config.php` to point at where the `wp-cache-phase1.php` and associated files live. This is usually `wp-content/plugins/wp-super-cache/`
+2. Point `$wp_cache_plugins_dir` (in wp-cache-config.php) where you want the WP Super Cache plugins folder to live. See “Plugins” section above.
+3. Set $cache_path (in wp-cache-config.php) to where the cache directory should live.
+
+## Late Initialisation
 If you’re writing a WordPress plugin that needs to modify the cache key used by WP Super Cache but also needs access to the database use this feature.
 
-Set $wp_super_cache_late_init to 1 in your cache config file.
+Set `$wp_super_cache_late_init` to 1 in your cache config file.
 
 This will cause the plugin to delay setting the cache key until the “init” hook in WordPress executes. It has a really low priority of 9999 so it’s likely to run after any other hooks. This may cause problems with plugins that use this hook to start an output buffer. Consider yourself warned!
+
 The plugin will also enter half-on mode. Now you can modify the cache key using a hook on wp_cache_key and interrogate the database too.
 
-Garbage Collection
+## Garbage Collection
 Garbage collection is the process of cleaning up stale or obsolete cache files. The garbage collection(GC) process fires off the wp_cache_gc scheduled event in WordPress. This fires off an action of the same that runs the function wp_cache_gc_cron().
 
 If for some reason the GC process doesn’t run, you can set $wp_cache_shutdown_gc to 1 in the config file so it will execute at the end of each request instead. (It won’t do an actual cleaning up of cache files on each request.) This will result in a slow down so it’s better to fix your wp-cron system instead.
@@ -105,11 +112,12 @@ If for some reason the GC process doesn’t run, you can set $wp_cache_shutdown_
 Clearing the Cache
 You can clear the cache by calling the function wp_cache_clear_cache().
 
-function wp_cache_clear_cache() {
+```function wp_cache_clear_cache() {
         global $cache_path;
         prune_super_cache( $cache_path . 'supercache/', true );
         prune_super_cache( $cache_path, true );
-}
+}```
+
 Delete the cache files for a single post by using the wp_cache_post_change( $post_id ) function. It will attempt to delete every half-on cache file for that post, as well as any supercache files.
 You may need to set the global variable $super_cache_enabled to make this function clean out supercached files. In requests that have GET parameters supercache is disabled so only wp-cache cache files are created, and likewise deleted. Use [this code](http://wordpress.org/support/topic/clear-wp-supercache-when-wp-postrating-is-made?replies=7#post-2367864) to set that variable before your call the post change function:
 
