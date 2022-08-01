@@ -72,7 +72,7 @@ If your plugin uses a shortcode, then that shortcode can be executed by running 
 
 ```
 <?php
-define( 'HELLOWORLTAG', 'hello_world_197bjagkhj7bjhasjf' );
+define( 'HELLOWORLDTAG', 'hello_world_197bjagkhj7bjhasjf' );
 
 function hello_world_safety( $safety ) { return 1; }
 add_cacheaction( 'wpsc_cachedata_safety', 'hello_world_safety' );
