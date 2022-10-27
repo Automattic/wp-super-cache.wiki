@@ -2,9 +2,10 @@ The debug tab is a useful tool to find out why the cache isn't behaving the way 
 
 You can activate the debug mode by going to the advanced tab and clicking "Enable Logging"
 
+> **Important:** Don't forget to deactivate the logging mode as soon as you don't need it anymore.
+
 ![image](https://user-images.githubusercontent.com/988095/198285690-c56b03f8-fedc-4f88-8c7e-c81075e7cb8c.png)
 
-> **Important:** Don't forget to deactivate the logging mode as soon as you don't need it anymore.
 
 And then login to the debugging dashboard:
 <img width="1136" alt="image" src="https://user-images.githubusercontent.com/988095/198287832-36f1ae3c-311c-4647-8c67-e65ab1fa05a5.png">
