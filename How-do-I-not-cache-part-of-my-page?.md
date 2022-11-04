@@ -4,10 +4,10 @@ That will pose a problem when a part of the page is supposed to remain dynamic o
 
 There are a number of ways to tackle this problem:
 1. Use JavaScript to load the dynamic section of the website. Hit counters and rating stars are commonly done this way but whole pages are embedded by using JavaScript frameworks such as React.
-2. Don't cache the entire page. Define the constant DONOTCACHEPAGE while the page is being created and it won't be cached.
+2. Don't cache the entire page. Define the constant `DONOTCACHEPAGE` while the page is being created and it won't be cached.
 3. Use dynamic caching in the plugin. This allows you to store a cached copy of the page but use a secret output tag that is replaced by the plugin with your dynamic content when the page is displayed.
 
-Using JavaScript is outside the scope of this document, and using the constant DONOTCACHEPAGE is self explanatory and easy to test. We will talk about dynamic caching to create a cached site that also has certain elements that refresh on page load.
+Using JavaScript is outside the scope of this document, and using the constant `DONOTCACHEPAGE` is self-explanatory and easy to test. We will talk about dynamic caching to create a cached site that also has certain elements that refresh on page load.
 
 ## Performance
 
@@ -17,36 +17,36 @@ Using dynamic caching is by necessity going to be slower than simply caching the
 
 1. Enable "Enable dynamic caching" and probably "late init" on the advanced settings page and clear the cache.
 2. Add a secret string to your website where the dynamic section should appear.
-3. Use the "wpsc_cachedata" cacheaction to replace that secret string with the uncached content you want to show.
+3. Use the `wpsc_cachedata` cacheaction to replace that secret string with the uncached content you want to show.
 
 An [example plugin](https://github.com/Automattic/wp-super-cache/blob/master/plugins/dynamic-cache-test.php) has been included in WP Super Cache.
 
 ### A Secret String
-There are many ways to add a secret string to a page. Use "wp_footer" to add it to the footer of your site for example. You must keep this string secret. If you allow comments on your page then someone could add that string to their comment and the dynamic content would appear in their comment.
+There are many ways to add a secret string to a page. Use `wp_footer` to add it to the footer of your site for example. You must keep this string secret. If you allow comments on your page then someone could add that string to their comment and the dynamic content would appear in their comment.
 
-### late init
-Much of WP Super Cache works before WordPress is fully loaded. Cached files are served before the "init" action fires meaning that access to the database is not possible, and you can't use actions like wp_header or wp_footer. The "late init" setting serves the cached file after the "init" action has been fired. All plugins have been loaded as has WordPress. This setting may cause cached pages to be served more slowly.
+### Late init
+Much of WP Super Cache works before WordPress is fully loaded. Cached files are served before the `init` action fires meaning that access to the database is not possible, and you can't use actions like `wp_header` or `wp_footer`. The "late init" setting serves the cached file after the `init` action has been fired. All plugins have been loaded, as has WordPress. This setting may cause cached pages to be served more slowly.
 
-### cache actions
-Since the release of this plugin WordPress has moved more code into the early part of the process before WP Super Cache is loaded so you can now use add_filter(), apply_filters(), add_action() and do_action(). Despite the name, the add_cacheaction() and do_cacheaction() functions work like add_filter() and apply_filters().
+### Cache actions
+Since the release of this plugin WordPress has moved more code into the early part of the process before WP Super Cache is loaded, so you can now use `add_filter()`, `apply_filters()`, `add_action()`, and `do_action()`. Despite the name, the `add_cacheaction()` and `do_cacheaction()` functions work like `add_filter()` and `apply_filters()`.
 
 ### wpsc_cachedata
 You will hook on to the wpsc_cachedata cache action and write a function that replaces the secret string defined earlier with your dynamic content. Easier said than done because your dynamic content might be the output from a complex plugin. This is why this guide is not for end users. Plugin authors will have to provide support for dynamic content in their plugins.
 
 ### wpsc_cachedata_safety
-This is a safety check before wpsc_cachedata is called. You must add a cacheaction function on wpsc_cachedata_safety that returns 1 if dynamic content is ready to be used. 
+This is a safety check before `wpsc_cachedata` is called. You must add a cacheaction function on `wpsc_cachedata_safety` that returns 1 if dynamic content is ready to be used. 
 
 
 ## An Example
 I want to show the current time on the server on every page load in the footer of my blog.
 
 1. I create a file called current_time.php and place it into `wp-content/wpsc-plugins` because I have set `$wp_cache_plugins_dir` to `ABSPATH . 'wp-content/wpsc-plugins/'` in my wp-config.php
-2. My secret string will be defined in a constant called "CURRENT_TIME_TAG" set to the string "current_time_on_my_blog_g97ag8097908y5h112".
+2. My secret string will be defined in a constant called `CURRENT_TIME_TAG` set to the string "current_time_on_my_blog_g97ag8097908y5h112".
 3. I hook a function onto the `wpsc_cachedata_safety` cacheaction that returns 1.
-4. I write a function that will hook onto `wp_footer` that writes the "CURRENT_TIME_TAG" constant to the page.
-5. I write a function to hook onto `wpsc_cachedata` that replaces the "CURRENT_TIME_TAG" constant with the current time.
+4. I write a function that will hook onto `wp_footer` that writes the `CURRENT_TIME_TAG` constant to the page.
+5. I write a function to hook onto `wpsc_cachedata` that replaces the `CURRENT_TIME_TAG` constant with the current time.
 
-```
+```PHP
 <?php
 define( 'CURRENT_TIME_TAG', 'current_time_on_my_blog_g97ag8097908y5h112' );
 
@@ -70,7 +70,7 @@ If you need to use an output buffer to capture the output of a plugin or complic
 
 If your plugin uses a shortcode, then that shortcode can be executed by running the function `do_shortcode()`. Instead of using the shortcode in your post, you would use the secret string. In the following example, we're going to run the fictional "helloword" shortcode in the footer of your blog, capture the output from it and replace the secret string with the "hellworld" text. If the page is cached we will grab the text of the "helloworld" shortcode while the page is being served and insert it into the page.
 
-```
+```PHP
 <?php
 define( 'HELLOWORLDTAG', 'hello_world_197bjagkhj7bjhasjf' );
 
