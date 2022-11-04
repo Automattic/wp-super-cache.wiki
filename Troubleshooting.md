@@ -2,19 +2,29 @@
 If things don't work when you installed the plugin here are a few things to check:
 
 1.  Is `wp-content/` writable by the web server?
+
 2.  Is there a `wp-content/wp-cache-config.php` ? If not, copy the file `wp-super-cache/wp-cache-config-sample.php` to `wp-content/wp-cache-config.php` and make sure `WPCACHEHOME` points at the right place.
+
 3.  Is there a `wp-content/advanced-cache.php` ? If not, then you must copy `wp-super-cache/advanced-cache.php` into `wp-content/`. You must edit the file and change the path so it points at the `wp-super-cache` folder.
+
 4.  If pages are not cached at all, remove `wp-content/advanced-cache.php` and recreate it, following the advice above.
+
 5.  Make sure the following line is in `wp-config.php` and it is ABOVE the `require_once(ABSPATH.'wp-settings.php');` line:
 
 ```PHP
 define( 'WP_CACHE', true );
 ```
+
 6.  Try the **Settings -> WP Super Cache** page again and enable cache.
+
 7.  Look in `wp-content/cache/supercache/`. Are there directories and files there?
+
 8.  Anything in your PHP error_log?
+
 9.  If your browser keeps asking you to save the file after the super cache is installed, you must disable Super Cache compression. Go to the **Settings -> WP Super Cache** page and disable it there.
+
 10. The plugin does not work very well when PHP's safe mode is active. This must be disabled by your administrator.
+
 11. If pages are randomly super cached and sometimes not, your blog can probably be viewed with and without the "www" prefix on the URL. add this to your .htaccess above the Supercache and WordPress rules. Change example.com to your own hostname. 
 ```
 RewriteCond %{HTTP_HOST} www.example.com$ [NC]
@@ -55,7 +65,9 @@ If that doesn't work, add this line to your wp-config.php:
 ```PHP
 ini_set('zlib.output_compression', 0);
 ```
+
 22. The "white screen of death" or a blank page  when you visit your site is almost always caused by a PHP error but it may also be caused by APC. Disable that PHP extension if you have trouble and replace with eAccelerator or Xcache.
+
 23. After uninstalling, your permalinks may break if you remove the WordPress mod_rewrite rules too. Regenerate those rules by visiting the **Settings -> Permalink** page and saving that form again.
 
 24. If your blog refuses to load make sure your `wp-config.php` is correct. Are you missing an opening or closing PHP tag?
@@ -63,8 +75,9 @@ ini_set('zlib.output_compression', 0);
 25. Your front page is ok but posts and pages give a 404? Go to **Settings -> Permalink** and click "Save" once you've selected a custom permalink structure. You may need to update your .htaccess file manually.
 
 26. If certain characters do not appear correctly on your website your server may not be configured correctly. You need to tell visitors what character set is used. Go to **Settings -> Reading** and copy the 'Encoding for pages and feeds' value. Edit the `.htaccess` file with all your Supercache and WordPress rewrite rules and add this at the top, replacing `CHARSET` with the copied value. (for example, 'UTF-8')
-
-	`AddDefaultCharset CHARSET`
+```
+AddDefaultCharset CHARSET
+```
 
 27. Use [Cron View](https://wordpress.org/plugins/cron-view/) to help diagnose garbage collection and preload problems. Use the plugin to make sure jobs are scheduled and for what time. Look for the `wp_cache_gc` and `wp_cache_full_preload_hook` jobs.
 
