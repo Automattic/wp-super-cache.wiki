@@ -25,7 +25,9 @@ Parameters:
 
 Example:
 
-`wp_cache_setting('wp_cache_mobile_enabled', 1 );`
+```PHP
+wp_cache_setting('wp_cache_mobile_enabled', 1 );
+```
 
 ### wp_cache_replace_line($old, $new, $my_file)
 Parameters:
@@ -34,14 +36,16 @@ Parameters:
 **$my_file** is the actual file.
 Example:
 
-`wp_cache_replace_line('^ *\$wp_cache_mobile_enabled', "\$wp_cache_mobile_enabled = 1;", $wp_cache_config_file);`
+```PHP
+wp_cache_replace_line('^ *\$wp_cache_mobile_enabled', "\$wp_cache_mobile_enabled = 1;", $wp_cache_config_file);
+```
 
 ## Plugins
 WP Super Cache has it’s own plugins folder. It needs this to make it easier to extend as it loads before regular WordPress plugins. These plugins are loaded before the database library, or almost all the regular WordPress include files are loaded. They won’t have access to WordPress features like `$wpdb`, `add_action()` or `add_filter()` when they load.
 
 The plugin folder normally lives in `wp-super-cache/plugins/` but by modifying the `$wp_cache_plugins_dir` variable in the config file you can put it anywhere. That’s a good idea if you develop your own supercache plugins because WordPress will delete the folder `wp-super-cache` and everything in it when upgrading the plugin.
 
-From version 1.6.3 of WP Super Cache you can use two functions to add or remove plugins from loading:
+From version 1.6.3 of WP Super Cache, you can use two functions to add or remove plugins from loading:
 
 1. `wpsc_add_plugin( $filename );`
 2. `wpsc_delete_plugin( $filename );`
@@ -50,7 +54,7 @@ The files you add can live anywhere on your host where PHP can load them.
 
 You can also put plugin files in a `wp-super-cache-plugins` directory in the same directory where the wp-super-cache directory lives. See [#574](https://github.com/Automattic/wp-super-cache/pull/574/) for more information.
 
-Plugins can interact with the early initialisation process using the “cacheaction” functions. `add_cacheaction()` and `do_cacheaction()` work exactly like their WordPress equivalents.
+Plugins can interact with the early initialization process using the “cacheaction” functions. `add_cacheaction()` and `do_cacheaction()` work exactly like their WordPress equivalents.
 
 ### add_cacheaction( $action, $func )
 Parameters:
@@ -58,7 +62,9 @@ Parameters:
 **$func** is the function to run when the specified hook or action is executed.
 
 Example:
-`add_cacheaction( 'wp_cache_get_cookies_values', 'wp_cache_check_mobile' );`
+```PHP
+add_cacheaction( 'wp_cache_get_cookies_values', 'wp_cache_check_mobile' );
+```
 
 
 ### do_cacheaction( $action, $value )
@@ -70,7 +76,9 @@ It will return **$value**.
 
 Example:
 
-`$string = do_cacheaction( 'wp_cache_get_cookies_values', $string );`
+```PHP
+$string = do_cacheaction( 'wp_cache_get_cookies_values', $string );
+```
 
 This will execute any functions added to the ‘wp_cache_get_cookies_values’ hook, and pass $string to each of them.
 
@@ -105,48 +113,54 @@ This will cause the plugin to delay setting the cache key until the “init” h
 The plugin will also enter half-on mode. Now you can modify the cache key using a hook on wp_cache_key and interrogate the database too.
 
 ## Garbage Collection
-Garbage collection is the process of cleaning up stale or obsolete cache files. The garbage collection(GC) process fires off the wp_cache_gc scheduled event in WordPress. This fires off an action of the same that runs the function wp_cache_gc_cron().
+Garbage collection is the process of cleaning up stale or obsolete cache files. The garbage collection(GC) process fires off the `wp_cache_gc` scheduled event in WordPress. This fires off an action of the same that runs the function `wp_cache_gc_cron()`.
 
-If for some reason the GC process doesn’t run, you can set $wp_cache_shutdown_gc to 1 in the config file so it will execute at the end of each request instead. (It won’t do an actual cleaning up of cache files on each request.) This will result in a slow down so it’s better to fix your wp-cron system instead.
+If for some reason, the GC process doesn’t run, you can set `$wp_cache_shutdown_gc` to 1 in the config file so it will execute at the end of each request instead. (It won’t do an actual cleaning up of cache files on each request.) This will result in a slow down, so it’s better to fix your wp-cron system instead.
 
-Clearing the Cache
-You can clear the cache by calling the function wp_cache_clear_cache().
+## Clearing the Cache
+You can clear the cache by calling the function `wp_cache_clear_cache()`.
 
-`
+```PHP
 function wp_cache_clear_cache() {
         global $cache_path;
         prune_super_cache( $cache_path . 'supercache/', true );
         prune_super_cache( $cache_path, true );
 }
-`
+```
 
-Delete the cache files for a single post by using the wp_cache_post_change( $post_id ) function. It will attempt to delete every half-on cache file for that post, as well as any supercache files.
-You may need to set the global variable $super_cache_enabled to make this function clean out supercached files. In requests that have GET parameters supercache is disabled so only wp-cache cache files are created, and likewise deleted. Use [this code](http://wordpress.org/support/topic/clear-wp-supercache-when-wp-postrating-is-made?replies=7#post-2367864) to set that variable before your call the post change function:
+Delete the cache files for a single post by using the `wp_cache_post_change( $post_id )` function. It will attempt to delete every half-on cache file for that post, as well as any supercache files.
+You may need to set the global variable `$super_cache_enabled` to make this function clean out supercached files. In requests that have GET parameters, supercache is disabled, so only wp-cache cache files are created, and likewise deleted. Use [this code](http://wordpress.org/support/topic/clear-wp-supercache-when-wp-postrating-is-made?replies=7#post-2367864) to set that variable before your call the post change function:
 
+```PHP
 $GLOBALS["super_cache_enabled"]=1;
-Filters
+```
+
+## Filters
 It’s possible to filter a number of useful items during the caching process:
 
-do_createsupercache takes the cookie values as a parameter and decides if supercache files should be created or not. Probably of limited use.
-supercache_dir filters the supercache directory. 1 parameter, the supercache directory above the directory “supercache”. For example, this page would be “ocaoimh.ie/wp-super-cache-developers”.
-wpsupercache_404 returns false by default but have it return true to cache 404 pages.
-wpsupercache_buffer filters the content of the page. If your plugin uses an output buffer you could use this filter instead. (Yes, this could be super useful!)
-wp_cache_meta filters the meta array stored alongside half-on cache files.
-cached_mobile_browsers filters the list of mobile browsers. Load the settings page to activate.
-cached_mobile_prefixes filters the list of mobile browser prefixes. Load the settings page to activate.
-cached_mobile_groups filters the list of mobile browser groups. Load the settings page to activate.
-wp_super_cache_error_checking will allow you to add extra error checking before the plugin settings page loads. Your filter should print a warning message and return false to stop the settings page loading.
-I think the most useful filter there could be wpsupercache_buffer. With it, you can examine and modify the page before it’s served and cached. Any plugin that depends on an output buffer could use this instead (and avoid any potential ob conflicts!)
-The three mobile filters are only useful if you have mobile support switched on. Please see wp_cache_check_mobile() and wp_cache_mobile_group() in wp-cache-phase1.php for how they work.
+1. `do_createsupercache` takes the cookie values as a parameter and decides if supercache files should be created or not. Probably of limited use.
+2. `supercache_dir` filters the supercache directory. 1 parameter, the supercache directory above the directory “supercache”.
+3. `wpsupercache_404` returns false by default but have it return true to cache 404 pages.
+4. `wpsupercache_buffer` filters the content of the page. If your plugin uses an output buffer you could use this filter instead. (Yes, this could be super useful!)
+5. `wp_cache_meta` filters the meta array stored alongside half-on cache files.
+6. `cached_mobile_browsers` filters the list of mobile browsers. Load the settings page to activate.
+7. `cached_mobile_prefixes` filters the list of mobile browser prefixes. Load the settings page to activate.
+8. `cached_mobile_groups` filters the list of mobile browser groups. Load the settings page to activate.
+9. `wp_super_cache_error_checking` will allow you to add extra error checking before the plugin settings page loads. Your filter should print a warning message and return false to stop the settings page loading.
 
-Do not cache this page
-Define the constant DONOTCACHEPAGE at any time before the current request finishes and the current page won’t be cached.
+I think the most useful filter there could be `wpsupercache_buffer`. With it, you can examine and modify the page before it’s served and cached. Any plugin that depends on an output buffer could use this instead (and avoid any potential ob conflicts!)
+The three mobile filters are only useful if you have mobile support switched on. Please see `wp_cache_check_mobile()` and `wp_cache_mobile_group()` in `wp-cache-phase1.php` for how they work.
 
-Modifying Headers
-The plugin sends a Vary header and a Cache Control header on every page load. I do not recommend changing the Vary header but if you want to and understand the consequences of doing so, define the constant “WPSC_VARY_HEADER” in wp-config.php to be the value of the new header. For example:
+## Do not cache this page
+Define the constant `DONOTCACHEPAGE` at any time before the current request finishes and the current page won’t be cached.
 
+## Modifying Headers
+The plugin sends a Vary header and a Cache Control header on every page load. I do not recommend changing the Vary header but if you want to and understand the consequences of doing so, define the constant `WPSC_VARY_HEADER` in `wp-config.php` to be the value of the new header. For example:
+```PHP
 define( 'WPSC_VARY_HEADER', 'Accept-Encoding, Cookie' );
-In a similar manner, you can define the constant “WPSC_CACHE_CONTROL_HEADER” to change the Cache Control header.
-
+```
+In a similar manner, you can define the constant `WPSC_CACHE_CONTROL_HEADER` to change the Cache-Control header.
+```PHP
 define( 'WPSC_CACHE_CONTROL_HEADER', 'max-age=3, must-revalidate' );
+```
 To be continued…
