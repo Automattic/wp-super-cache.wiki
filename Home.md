@@ -1,4 +1,4 @@
-# Welcome to the wp-super-cache wiki!
+# Welcome to the WP Super Cache wiki!
 
 Navigate the wiki through the pages in the sidebar!
 
