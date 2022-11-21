@@ -25,7 +25,7 @@ define( 'WP_CACHE', true );
 
 10. The plugin does not work very well when PHP's safe mode is active. This must be disabled by your administrator.
 
-PHP Safe Mode has been DEPRECATED as of PHP 5.3.0 and REMOVED as of PHP 5.4.0 (your server should be running a more recent version of PHP anyway!).
+PHP Safe Mode has been deprecated as of PHP 5.3.0 and removed as of PHP 5.4.0 (your server should be running a more recent version of PHP anyway!).
 
 11. If pages are randomly super cached and sometimes not, your blog can probably be viewed with and without the "www" prefix on the URL. add this to your .htaccess above the Supercache and WordPress rules. Change example.com to your own hostname. 
 ```
