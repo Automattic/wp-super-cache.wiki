@@ -8,10 +8,13 @@ define( 'DONOTCACHEPAGE', true );
 
 For example, to exclude `my-custom-post-type` from the cache, you can add this to your [`functions.php`](https://developer.wordpress.org/themes/basics/theme-functions/) file:
 
-```
-if( is_singular('my-custom-post-type') && ! defined('DONOTCACHEPAGE') ) {
-  define( 'DONOTCACHEPAGE', true );
+```php
+function mytheme_prefix_disable_cache_for_single_page_post_type() {
+  if( is_singular('my-custom-post-type') && ! defined('DONOTCACHEPAGE') ) {
+    define( 'DONOTCACHEPAGE', true );
+  }
 }
+add_action( 'template_redirect', 'mytheme_prefix_disable_cache_for_single_page_post_type' );
 ```
 
 # How do I know my blog is being cached?
