@@ -2,7 +2,7 @@
 
 If there's a set of pages that should be excluded from the cache, use the `DONOTCACHEPAGE` constant:
 
-```
+```php
 define( 'DONOTCACHEPAGE', true );
 ```
 
@@ -111,7 +111,7 @@ The only real limit are limits defined by your server. For example, EXT2 and EXT
 
 # I can see that the www version of my site is cached separately. How do I stop that?
 WordPress should redirect to the canonical URL of your site but if it doesn't, add this to your .htaccess above the Supercache and WordPress rules. Change example.com to your own hostname.
-```
+```apacheconf
 RewriteCond %{HTTP_HOST} www.example.com$ [NC]
 RewriteRule ^(.*)$ https://example.com/$1 [L,R=301]
 ```
