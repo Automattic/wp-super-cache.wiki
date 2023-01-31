@@ -17,6 +17,24 @@ function mytheme_prefix_disable_cache_for_single_page_post_type() {
 add_action( 'template_redirect', 'mytheme_prefix_disable_cache_for_single_page_post_type' );
 ```
 
+# How to prevent cache clear when adding/updating a post to/from a specific post type?
+
+**Works only on versions 1.9.3 or later.**
+
+If the `Clear all cache files when a post or page is published or updated.` option is enabled, the cache gets cleared each time any post/page gets added, updated, or deleted. To prevent that, you can use the `wp_super_cache_clear_post_cache` filter.
+
+For example, to prevent the cache from getting cleared every time a post from the `my-custom-post-type` post type gets updated, you can add this to your [`functions.php`](https://developer.wordpress.org/themes/basics/theme-functions/) file:
+
+```php
+add_filter( 'wp_super_cache_clear_post_cache', function ( $clear, $post ) {
+  if ( 'my-custom-post-type' === $post->post_type ) {
+    return false;
+  }
+
+  return $clear;
+}, 10, 2 );
+```
+
 # How do I know my blog is being cached?
 Go to **Settings -> WP Super Cache** and look for the "Cache Tester" form on the easy settings page. Click "Test Cache" and the plugin will request the front page of the site twice, comparing a timestamp on each to make sure they match.
 
