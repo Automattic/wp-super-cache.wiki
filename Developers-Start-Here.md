@@ -154,8 +154,8 @@ The three mobile filters are only useful if you have mobile support switched on.
 ## Do not cache this page
 Define the constant `DONOTCACHEPAGE` at any time before the current request finishes and the current page won’t be cached.
 
-## Modifying Headers
-The plugin sends a Vary header and a Cache Control header on every page load. I do not recommend changing the Vary header but if you want to and understand the consequences of doing so, define the constant `WPSC_VARY_HEADER` in `wp-config.php` to be the value of the new header. For example:
+## Modifying Headers (Simple mode)
+When serving pages in Simple mode, Super Cache sends a Vary header and a Cache Control header on every page load. I do not recommend changing the Vary header but if you want to and understand the consequences of doing so, define the constant `WPSC_VARY_HEADER` in `wp-config.php` to be the value of the new header. For example:
 ```PHP
 define( 'WPSC_VARY_HEADER', 'Accept-Encoding, Cookie' );
 ```
@@ -163,4 +163,29 @@ In a similar manner, you can define the constant `WPSC_CACHE_CONTROL_HEADER` to 
 ```PHP
 define( 'WPSC_CACHE_CONTROL_HEADER', 'max-age=3, must-revalidate' );
 ```
-To be continued…
+
+## Configuring htaccess (Expert mode)
+
+**Note:** These options are only available in Super Cache 1.9.3 and later.
+
+In Expert mode, cached pages are served directly by your web-server without running any PHP code. As such, headers like `Cache-Control` and `ExpiresByType` are written to an `.htaccess` file in your cache directory. If you would like to modify these headers, you can do so using two filters; `wpsc_htaccess_mod_headers` to control the headers set by `mod_headers`, and `wpsc_htaccess_mod_expires` to control the settings for `mod_expires`.
+
+These are advanced settings, and we do not recommend tinkering with them unless you are comfortable with Apache configuration.
+
+Here is an example script which will change your cache header and expiry settings to one hour:
+
+```
+add_filter( 'wpsc_htaccess_mod_headers', function( $headers ) {
+    $headers['Cache-Control'] = 'max-age=3600, immutable';
+    return $headers;
+}, 1 );
+
+add_filter( 'wpsc_htaccess_mod_expires', function( $expiry_rules ) {
+    $expiry_rules = array_filter( $expiry_rules, function( $rule ) {
+        return strpos( $rule, 'ExpiresByType' ) === false;
+    } );
+
+    $expiry_rules[] = 'ExpiresByType text/html "access plus 1 hour"';
+    return $expiry_rules;
+}, 1 );
+```
